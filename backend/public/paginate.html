@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>All Bookings</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+  </head>
+  <body>
+    <table id="bookings"></table>
+    <br>
+    <div id="pagination"></div>
+
+    <script>
+      async function getBookings(page, perPage) {
+        const response = await fetch(`/api/bookings?page=${page}&perPage=${perPage}`);
+        return response.json();
+      }
+
+      function renderBookings(bookings) {
+        const table = document.getElementById('bookings');
+        table.innerHTML = '';
+        for (const booking of bookings) {
+          const row = document.createElement('tr');
+          const email = document.createElement('td');
+          email.textContent = booking.email;
+          row.appendChild(email);
+
+          const numTickets = document.createElement('td');
+          numTickets.textContent = booking.numTickets;
+          row.appendChild(numTickets);
+          table.appendChild(row);
+        }
+      }
+
+      function renderPagination(page, perPage, total) {
+        const pagination = document.getElementById('pagination');
+        pagination.innerHTML = '';
+        for (let i = 1; i <= Math.ceil(total / perPage); i++) {
+          if (i === page) {
+            pagination.innerHTML += `<span>${i}</span>`;
+          } else {
+            pagination.innerHTML += ` [<a href="#" onclick="renderPage(${i}, ${perPage}); return false;">${i}</a>] `;
+          }
+        }
+      }
+
+      async function renderPage(page, perPage) {
+        const data = await getBookings(page, perPage);
+        renderBookings(data.bookings);
+        renderPagination(data.page, data.perPage, data.total);
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      renderPage(1, urlParams.get('perPage') || 10);
+    </script>
+  </body>
+</html>
